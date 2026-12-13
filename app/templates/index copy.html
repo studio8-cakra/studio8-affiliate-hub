@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio_8 | Affiliate Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-white text-slate-800 min-h-screen antialiased">
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-200 bg-white sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <h1 class="text-base font-bold tracking-tight text-slate-900">Studio_8 | Affiliate Hub</h1>
+        <span id="sessionBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium border border-slate-200">
+          Mode Tamu
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200" aria-label="Navigasi Utama">
+          <button type="button" id="btnSeller" onclick="setRole('seller')" class="px-3 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition">
+            Seller
+          </button>
+          <button type="button" id="btnAffiliate" onclick="setRole('affiliate')" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Affiliate
+          </button>
+          <button type="button" id="btnIntegrations" onclick="setRole('integrations')" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Integrasi
+          </button>
+        </nav>
+
+        <button type="button" onclick="confirmLogout()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+    <!-- AUTHENTICATION BAR -->
+    <section class="border-b border-slate-200 pb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Autentikasi Akun</h2>
+          <p class="text-xs text-slate-500">Masuk atau daftar akun Seller / Affiliate untuk mengaitkan sesi aktif.</p>
+        </div>
+        <div class="text-xs space-x-3">
+          <button type="button" onclick="toggleAuthMode('login')" id="tabLogin" class="font-semibold text-indigo-600 underline">Login</button>
+          <button type="button" onclick="toggleAuthMode('register')" id="tabRegister" class="font-semibold text-slate-500 hover:text-slate-800">Daftar Baru</button>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label for="loginEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="seller@yara.local" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-[11px] font-medium text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPass" type="password" required placeholder="demo123" class="w-full border border-slate-300 rounded-lg pl-3 pr-16 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="togglePasswordVisibility('loginPass', 'btnToggleLoginPass')" id="btnToggleLoginPass" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-600 hover:text-indigo-600 px-1.5 py-0.5 rounded">
+              Lihat
+            </button>
+          </div>
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-lg px-4 py-2 transition">
+            Masuk
+          </button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" novalidate class="hidden grid-cols-1 md:grid-cols-4 gap-3">
+        <div>
+          <label for="regEmail" class="block text-[11px] font-medium text-slate-600 mb-1">Email</label>
+          <input id="regEmail" type="email" required placeholder="email@contoh.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="regPass" class="block text-[11px] font-medium text-slate-600 mb-1">Password (min. 4)</label>
+          <div class="relative">
+            <input id="regPass" type="password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full border border-slate-300 rounded-lg pl-3 pr-16 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="togglePasswordVisibility('regPass', 'btnToggleRegPass')" id="btnToggleRegPass" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-600 hover:text-indigo-600 px-1.5 py-0.5 rounded">
+              Lihat
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="regRole" class="block text-[11px] font-medium text-slate-600 mb-1">Peran</label>
+          <select id="regRole" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="seller">Seller</option>
+            <option value="affiliate">Affiliate</option>
+          </select>
+        </div>
+        <div>
+          <label for="regName" class="block text-[11px] font-medium text-slate-600 mb-1">Nama Brand / Kreator</label>
+          <input id="regName" required placeholder="Nama Brand atau @handle" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="regPhone" class="block text-[11px] font-medium text-slate-600 mb-1">No. HP (opsional)</label>
+          <input id="regPhone" placeholder="08xxxxxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="md:col-span-2">
+          <label for="regAddress" class="block text-[11px] font-medium text-slate-600 mb-1">Alamat Kirim (khusus Affiliate)</label>
+          <input id="regAddress" placeholder="Alamat lengkap pengiriman sampel" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg px-4 py-2 transition">
+            Buat Akun
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SELLER SECTION -->
+    <section id="sellerSection" class="space-y-8">
+      <!-- 1 & 2. Toko & Produk -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 border-b border-slate-200 pb-8">
+        <!-- 1. Toko Marketplace -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Toko Marketplace</h2>
+            <span class="text-xs text-slate-500">Seller ID: <b id="activeSellerId" class="text-slate-900">1</b></span>
+          </div>
+
+          <form onsubmit="createStore(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="sPlatform" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="tiktok_shop">tiktok_shop</option>
+              <option value="tokopedia">tokopedia</option>
+              <option value="shopee">shopee</option>
+              <option value="lazada">lazada</option>
+            </select>
+            <input id="sName" required placeholder="Nama Toko (min. 2 karakter)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="sUrl" placeholder="URL Toko (https://..., opsional)" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg py-2.5 transition">
+              + Tambah Toko
+            </button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2 pr-2">ID</th>
+                  <th class="py-2 pr-2">Nama Toko</th>
+                  <th class="py-2">Platform</th>
+                </tr>
+              </thead>
+              <tbody id="storeList" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Produk Toko -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">2. Produk Toko</h2>
+            <span class="text-[11px] text-slate-400">Foto opsional</span>
+          </div>
+
+          <form onsubmit="createProduct(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="pStoreId" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+            <input id="pName" required placeholder="Nama Produk" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="pCategory" placeholder="Kategori (misal: Skincare)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="pPrice" type="number" min="0" step="100" value="75000" placeholder="Harga (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="pUrl" required placeholder="URL Produk di Marketplace (https://...)" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="pImageUrl" placeholder="URL Foto Produk (https://..., opsional)" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="sm:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg py-2.5 transition">
+              + Tambah Produk
+            </button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                  <th class="py-2 pr-2">Produk</th>
+                  <th class="py-2 pr-2">Channel</th>
+                  <th class="py-2 text-right">Harga</th>
+                </tr>
+              </thead>
+              <tbody id="productList" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Buat Campaign Baru -->
+      <div class="border-b border-slate-200 pb-8 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">3. Buat Campaign & Content Brief</h2>
+        <form onsubmit="createCampaign(event)" novalidate class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <select id="cProductSelect" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+          <input id="cTitle" required placeholder="Judul Campaign (min. 3 karakter)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <input id="cQuota" type="number" min="1" value="10" required placeholder="Kuota Sampel" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <input id="cCommission" type="number" step="0.5" min="0" max="100" value="15" placeholder="Komisi (%)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <input id="cBrief" required placeholder="Content Brief (hook, poin wajib, hashtag, min. 5 karakter)" class="md:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg px-4 py-2 transition">
+            Simpan Campaign
+          </button>
+        </form>
+      </div>
+
+      <!-- 4. Antrean Pengajuan Sampel -->
+      <div class="border-b border-slate-200 pb-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-900">4. Antrean Pengajuan Sampel & Resi</h2>
+          <select id="sellerStatusFilter" onchange="loadRequests()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+            <option value="all">Semua Status</option>
+            <option value="pending">pending</option>
+            <option value="approved">approved</option>
+            <option value="shipped">shipped</option>
+            <option value="received">received</option>
+            <option value="submitted">submitted</option>
+            <option value="completed">completed</option>
+            <option value="rejected">rejected</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Campaign</th>
+                <th class="py-2 pr-3">Kreator</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2 pr-3">Pengiriman & Konten</th>
+                <th class="py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="sellerRequests" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. Import CSV & Leaderboard -->
+      <div class="border-b border-slate-200 pb-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">5. Import Laporan CSV Komisi & Leaderboard</h2>
+            <p class="text-xs text-slate-500">
+              Kolom CSV: <code class="font-mono">creator_handle, platform, order_count, gmv, commission_amount, period_label</code>
+            </p>
+          </div>
+          <select id="lbPlatform" onchange="loadLeaderboard()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+            <option value="all">Semua Platform</option>
+            <option value="tiktok_shop">tiktok_shop</option>
+            <option value="tokopedia">tokopedia</option>
+            <option value="shopee">shopee</option>
+            <option value="lazada">lazada</option>
+          </select>
+        </div>
+
+        <form onsubmit="uploadCommissionCsv(event)" novalidate class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input id="csvFile" type="file" accept=".csv,text/csv" required class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+          <select id="csvDefaultPlatform" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="tiktok_shop">Default: tiktok_shop</option>
+            <option value="tokopedia">Default: tokopedia</option>
+            <option value="shopee">Default: shopee</option>
+            <option value="lazada">Default: lazada</option>
+          </select>
+          <input id="csvPeriod" value="Desember 2026" placeholder="Label Periode" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg px-4 py-2 transition">
+            Import CSV
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Kreator</th>
+                <th class="py-2 pr-3">Channel</th>
+                <th class="py-2 pr-3">Order</th>
+                <th class="py-2 pr-3">Total GMV</th>
+                <th class="py-2">Total Komisi</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. Referensi Barang Terlaris & Rating Tertinggi -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">6. Referensi Barang Terlaris & Rating Tertinggi</h2>
+            <p class="text-xs text-slate-500">
+              Kolom CSV: <code class="font-mono">product_name, platform, category, sold_count, rating, commission_rate, trend_note, snapshot_label</code>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="trendPlatform" onchange="loadMarketTrends()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="all">Semua Platform</option>
+              <option value="tiktok_shop">tiktok_shop</option>
+              <option value="shopee">shopee</option>
+              <option value="tokopedia">tokopedia</option>
+              <option value="lazada">lazada</option>
+            </select>
+
+            <select id="trendSortBy" onchange="loadMarketTrends()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="sold_count">Urutkan: Terlaris (Sold)</option>
+              <option value="rating">Urutkan: Rating Tertinggi</option>
+            </select>
+          </div>
+        </div>
+
+        <form onsubmit="uploadMarketTrendsCsv(event)" novalidate class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input id="trendCsvFile" type="file" accept=".csv,text/csv" required class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white" />
+          <select id="trendDefaultPlatform" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="tiktok_shop">Default: tiktok_shop</option>
+            <option value="shopee">Default: shopee</option>
+            <option value="tokopedia">Default: tokopedia</option>
+            <option value="lazada">Default: lazada</option>
+          </select>
+          <input id="trendSnapshot" value="Desember 2026" placeholder="Label Snapshot / Periode" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg px-4 py-2 transition">
+            Import CSV Tren
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Produk Referensi</th>
+                <th class="py-2 pr-3">Platform</th>
+                <th class="py-2 pr-3">Kategori</th>
+                <th class="py-2 pr-3">Terjual</th>
+                <th class="py-2 pr-3">Rating</th>
+                <th class="py-2 pr-3">Komisi</th>
+                <th class="py-2">Catatan Tren</th>
+              </tr>
+            </thead>
+            <tbody id="marketTrendsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- AFFILIATE SECTION -->
+    <section id="affiliateSection" class="hidden space-y-8">
+      <div class="border-b border-slate-200 pb-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-900">Katalog Campaign Aktif</h2>
+          <div class="flex items-center gap-2">
+            <label for="affIdInput" class="text-xs text-slate-500">Affiliate ID:</label>
+            <input id="affIdInput" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs" />
+            <select id="affPlatform" onchange="loadCampaigns()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="all">Semua Platform</option>
+              <option value="tiktok_shop">tiktok_shop</option>
+              <option value="tokopedia">tokopedia</option>
+              <option value="shopee">shopee</option>
+              <option value="lazada">lazada</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="smartLinkBox" class="hidden rounded-lg bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+          <span id="smartLinkText" class="font-medium break-all"></span>
+          <a id="smartLinkAnchor" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold">
+            Uji Redirect
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">Campaign</th>
+                <th class="py-2 pr-3">Produk & Toko</th>
+                <th class="py-2 pr-3">Kuota</th>
+                <th class="py-2 pr-3">Komisi</th>
+                <th class="py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="campaignList" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-sm font-bold text-slate-900">Status Sampel & Setor Konten</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Campaign</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2 pr-3">Resi / Konten</th>
+                <th class="py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="affiliateRequests" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS SECTION -->
+    <section id="integrationsSection" class="hidden space-y-6">
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Konektivitas Marketplace & Channel Eksternal</h2>
+          <p class="text-xs text-slate-500">
+            Ringkasan jalur integrasi untuk menghubungkan aplikasi ini dengan marketplace dan sistem eksternal.
+          </p>
+        </div>
+
+        <div class="divide-y divide-slate-200 border-t border-b border-slate-200 text-xs">
+          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1">
+              <p class="font-bold text-sm text-slate-900">TikTok Shop & Tokopedia</p>
+              <p class="text-slate-600">
+                Daftarkan toko dengan platform <code class="font-mono">tiktok_shop</code> atau <code class="font-mono">tokopedia</code>, masukkan URL produk, gunakan <b>Smart Link</b> untuk pelacakan klik, dan impor CSV laporan afiliasi.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold shrink-0 self-start">Smart Link + CSV Siap</span>
+          </div>
+
+          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1">
+              <p class="font-bold text-sm text-slate-900">Shopee & Lazada</p>
+              <p class="text-slate-600">
+                Tambahkan toko <code class="font-mono">shopee</code> atau <code class="font-mono">lazada</code> pada menu Toko Marketplace, lalu pantau konversi klik melalui <b>Smart Link</b> dan rekap CSV penjualan/komisi.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold shrink-0 self-start">Smart Link + CSV Siap</span>
+          </div>
+
+          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1">
+              <p class="font-bold text-sm text-slate-900">Webhook / Otomatisasi Internal</p>
+              <p class="text-slate-600">
+                Sistem lain dapat mengirim data langsung ke endpoint FastAPI (<code class="font-mono">/api/commissions/import-csv</code>, <code class="font-mono">/api/market-trends/import-csv</code>, <code class="font-mono">/api/sample-requests</code>, <code class="font-mono">/api/smart-links</code>).
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 font-semibold shrink-0 self-start">REST API Aktif</span>
+          </div>
+
+          <div class="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="space-y-1">
+              <p class="font-bold text-sm text-slate-900">Marketplace Lain (Custom / Web)</p>
+              <p class="text-slate-600">
+                Produk apa pun yang memiliki URL tujuan valid dapat dipromosikan memakai Smart Link (<code class="font-mono">/r/&lt;kode&gt;</code>) dan direkap performa penjualannya melalui unggah CSV.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-700 font-semibold shrink-0 self-start">URL + CSV Fleksibel</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentRole = 'seller';
+    let session = JSON.parse(localStorage.getItem('yara_session') || 'null');
+
+    function getAuthToken() {
+      if (!session || typeof session !== 'object') return null;
+      return session.access_token || session.token || null;
+    }
+
+    async function api(url, options = {}) {
+      const isFormData = options.body instanceof FormData;
+      const headers = {
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(options.headers || {}),
+      };
+      const token = getAuthToken();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = typeof data.detail === 'string'
+          ? data.detail
+          : Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg || JSON.stringify(d)).join(', ')
+            : `HTTP ${res.status}`;
+        throw new Error(detail);
+      }
+      return data;
+    }
+
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+
+    function notify(msg, isError = false) {
+      Toast.fire({
+        icon: isError ? 'error' : 'success',
+        title: msg,
+      });
+    }
+
+    function showErrorAlert(title, msg) {
+      Swal.fire({
+        icon: 'error',
+        title: title || 'Terjadi Kesalahan',
+        text: msg,
+        confirmButtonColor: '#4f46e5',
+      });
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isValidHttpUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw.trim());
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    function safeUrl(raw) {
+      return isValidHttpUrl(raw) ? raw.trim() : '#';
+    }
+
+    function togglePasswordVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input || !btn) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Sembunyi' : 'Lihat';
+    }
+
+    function toggleAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'font-semibold text-indigo-600 underline'
+        : 'font-semibold text-slate-500 hover:text-slate-800';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'font-semibold text-indigo-600 underline'
+        : 'font-semibold text-slate-500 hover:text-slate-800';
+    }
+
+    function applySessionUI() {
+      const badge = document.getElementById('sessionBadge');
+      if (session) {
+        badge.textContent = `${session.display_name} (${session.role})`;
+        if (session.role === 'seller' && session.seller_id) {
+          document.getElementById('activeSellerId').textContent = session.seller_id;
+          setRole('seller');
+        } else if (session.role === 'affiliate' && session.affiliate_id) {
+          document.getElementById('affIdInput').value = session.affiliate_id;
+          setRole('affiliate');
+        }
+      } else {
+        badge.textContent = 'Mode Tamu (Default ID 1)';
+        document.getElementById('activeSellerId').textContent = '1';
+      }
+    }
+
+    function getSellerId() {
+      return (session && session.seller_id) ? session.seller_id : 1;
+    }
+
+    function getAffiliateId() {
+      if (session && session.affiliate_id) return Number(session.affiliate_id);
+      const val = Number(document.getElementById('affIdInput').value);
+      return val > 0 ? val : 1;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPass').value;
+      if (!email || !email.includes('@')) return showErrorAlert('Validasi Gagal', 'Masukkan email yang valid.');
+      if (!password) return showErrorAlert('Validasi Gagal', 'Password wajib diisi.');
+
+      try {
+        const data = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+        session = data;
+        localStorage.setItem('yara_session', JSON.stringify(session));
+        applySessionUI();
+        notify(`Berhasil masuk sebagai ${data.display_name}`);
+        refreshAll();
+      } catch (err) {
+        showErrorAlert('Login Gagal', err.message);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPass').value;
+      const role = document.getElementById('regRole').value;
+      const brandOrName = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const shippingAddress = document.getElementById('regAddress').value.trim();
+
+      if (!email || !email.includes('@')) return showErrorAlert('Validasi Gagal', 'Masukkan email yang valid.');
+      if (password.length < 4) return showErrorAlert('Validasi Gagal', 'Password minimal 4 karakter.');
+      if (brandOrName.length < 2) return showErrorAlert('Validasi Gagal', 'Nama brand atau kreator minimal 2 karakter.');
+
+      try {
+        const data = await api('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            email,
+            password,
+            role,
+            brand_or_name: brandOrName,
+            phone,
+            shipping_address: shippingAddress,
+          }),
+        });
+        session = data;
+        localStorage.setItem('yara_session', JSON.stringify(session));
+        e.target.reset();
+        applySessionUI();
+        notify(`Akun ${data.display_name} berhasil dibuat`);
+        refreshAll();
+      } catch (err) {
+        showErrorAlert('Registrasi Gagal', err.message);
+      }
+    }
+
+    async function confirmLogout() {
+      const res = await Swal.fire({
+        title: 'Keluar dari sesi?',
+        text: 'Sesi aktif saat ini akan dibersihkan dan kembali ke Mode Tamu.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Logout',
+        cancelButtonText: 'Batal',
+      });
+      if (!res.isConfirmed) return;
+
+      session = null;
+      localStorage.removeItem('yara_session');
+      applySessionUI();
+      notify('Sesi dibersihkan');
+      refreshAll();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('sellerSection').classList.toggle('hidden', role !== 'seller');
+      document.getElementById('affiliateSection').classList.toggle('hidden', role !== 'affiliate');
+      document.getElementById('integrationsSection').classList.toggle('hidden', role !== 'integrations');
+
+      const map = [
+        ['btnSeller', role === 'seller'],
+        ['btnAffiliate', role === 'affiliate'],
+        ['btnIntegrations', role === 'integrations'],
+      ];
+      map.forEach(([id, active]) => {
+        document.getElementById(id).className = active
+          ? 'px-3 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+      refreshAll();
+    }
+
+    async function loadStoresAndProducts() {
+      try {
+        const sid = getSellerId();
+        const stores = await api(`/api/stores?seller_id=${sid}`);
+        document.getElementById('storeList').innerHTML = stores.map(s =>
+          `<tr>
+            <td class="py-2 pr-2 font-mono text-slate-500">#${escapeHtml(s.id)}</td>
+            <td class="py-2 pr-2 font-medium text-slate-800">${escapeHtml(s.store_name)}</td>
+            <td class="py-2"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${escapeHtml(s.platform)}</span></td>
+          </tr>`
+        ).join('') || `<tr><td colspan="3" class="py-3 text-slate-400">Belum ada toko untuk Seller ID ${sid}.</td></tr>`;
+
+        document.getElementById('pStoreId').innerHTML = stores.map(s =>
+          `<option value="${s.id}">#${s.id} · ${escapeHtml(s.store_name)} (${escapeHtml(s.platform)})</option>`
+        ).join('') || `<option value="">-- Tambah toko dulu --</option>`;
+
+        const products = await api(`/api/products?seller_id=${sid}`);
+        document.getElementById('productList').innerHTML = products.map(p => {
+          const thumb = isValidHttpUrl(p.image_url)
+            ? `<img src="${escapeHtml(safeUrl(p.image_url))}" alt="${escapeHtml(p.name)}" class="w-7 h-7 rounded object-cover border border-slate-200 shrink-0" />`
+            : `<span class="w-7 h-7 rounded bg-slate-100 text-slate-400 inline-flex items-center justify-center text-[10px] font-bold shrink-0">IMG</span>`;
+          return `<tr>
+            <td class="py-2 pr-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${thumb}
+                <span class="truncate font-medium text-slate-800">#${escapeHtml(p.id)} · ${escapeHtml(p.name)}</span>
+              </div>
+            </td>
+            <td class="py-2 pr-2 text-slate-500">${escapeHtml(p.platform || '-')}</td>
+            <td class="py-2 text-right font-semibold text-slate-700 whitespace-nowrap">Rp${Number(p.price || 0).toLocaleString('id-ID')}</td>
+          </tr>`;
+        }).join('') || `<tr><td colspan="3" class="py-3 text-slate-400">Belum ada produk.</td></tr>`;
+
+        document.getElementById('cProductSelect').innerHTML = products.map(p =>
+          `<option value="${p.id}">#${p.id} · ${escapeHtml(p.name)} [${escapeHtml(p.platform || 'umum')}]</option>`
+        ).join('') || `<option value="">-- Tambah produk dulu --</option>`;
+      } catch (err) {
+        notify(err.message, true);
+      }
+    }
+
+    async function createStore(e) {
+      e.preventDefault();
+      const platform = document.getElementById('sPlatform').value;
+      const storeName = document.getElementById('sName').value.trim();
+      const storeUrl = document.getElementById('sUrl').value.trim();
+
+      if (storeName.length < 2) return showErrorAlert('Validasi Gagal', 'Nama toko minimal 2 karakter.');
+      if (storeUrl && !isValidHttpUrl(storeUrl)) return showErrorAlert('Validasi Gagal', 'URL toko harus diawali http:// atau https://.');
+
+      try {
+        await api('/api/stores', {
+          method: 'POST',
+          body: JSON.stringify({
+            seller_id: getSellerId(),
+            platform,
+            store_name: storeName,
+            store_url: storeUrl || null,
+          }),
+        });
+        document.getElementById('sName').value = '';
+        document.getElementById('sUrl').value = '';
+        notify('Toko berhasil ditambahkan');
+        loadStoresAndProducts();
+      } catch (err) {
+        showErrorAlert('Gagal Menambah Toko', err.message);
+      }
+    }
+
+    async function createProduct(e) {
+      e.preventDefault();
+      const storeId = Number(document.getElementById('pStoreId').value);
+      const name = document.getElementById('pName').value.trim();
+      const category = document.getElementById('pCategory').value.trim() || 'Umum';
+      const price = Number(document.getElementById('pPrice').value);
+      const productUrl = document.getElementById('pUrl').value.trim();
+      const imageUrl = document.getElementById('pImageUrl').value.trim();
+
+      if (!storeId) return showErrorAlert('Validasi Gagal', 'Pilih toko terlebih dahulu.');
+      if (name.length < 2) return showErrorAlert('Validasi Gagal', 'Nama produk minimal 2 karakter.');
+      if (Number.isNaN(price) || price < 0) return showErrorAlert('Validasi Gagal', 'Harga produk tidak boleh negatif.');
+      if (!isValidHttpUrl(productUrl)) return showErrorAlert('Validasi Gagal', 'URL produk harus valid (http:// atau https://).');
+      if (imageUrl && !isValidHttpUrl(imageUrl)) return showErrorAlert('Validasi Gagal', 'URL foto produk harus valid (http:// atau https://).');
+
+      try {
+        await api('/api/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            store_id: storeId,
+            name,
+            category,
+            price,
+            product_url: productUrl,
+            image_url: imageUrl || null,
+          }),
+        });
+        document.getElementById('pName').value = '';
+        document.getElementById('pUrl').value = '';
+        document.getElementById('pImageUrl').value = '';
+        notify('Produk berhasil ditambahkan');
+        loadStoresAndProducts();
+      } catch (err) {
+        showErrorAlert('Gagal Menambah Produk', err.message);
+      }
+    }
+
+    async function createCampaign(e) {
+      e.preventDefault();
+      const productId = Number(document.getElementById('cProductSelect').value);
+      const title = document.getElementById('cTitle').value.trim();
+      const sampleQuota = Number(document.getElementById('cQuota').value);
+      const commissionRate = Number(document.getElementById('cCommission').value);
+      const contentBrief = document.getElementById('cBrief').value.trim();
+
+      if (!productId) return showErrorAlert('Validasi Gagal', 'Pilih produk terlebih dahulu.');
+      if (title.length < 3) return showErrorAlert('Validasi Gagal', 'Judul campaign minimal 3 karakter.');
+      if (!sampleQuota || sampleQuota < 1) return showErrorAlert('Validasi Gagal', 'Kuota sampel minimal 1.');
+      if (contentBrief.length < 5) return showErrorAlert('Validasi Gagal', 'Content brief minimal 5 karakter.');
+
+      try {
+        await api('/api/campaigns', {
+          method: 'POST',
+          body: JSON.stringify({
+            product_id: productId,
+            title,
+            sample_quota: sampleQuota,
+            commission_rate: commissionRate,
+            content_brief: contentBrief,
+            status: 'active',
+          }),
+        });
+        document.getElementById('cTitle').value = '';
+        document.getElementById('cBrief').value = '';
+        notify('Campaign berhasil dibuat');
+        if (currentRole === 'affiliate') loadCampaigns();
+      } catch (err) {
+        showErrorAlert('Gagal Membuat Campaign', err.message);
+      }
+    }
+
+    function statusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      const styles = {
+        pending: 'bg-amber-50 text-amber-700 border-amber-200',
+        approved: 'bg-sky-50 text-sky-700 border-sky-200',
+        shipped: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        received: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        submitted: 'bg-purple-50 text-purple-700 border-purple-200',
+        completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+      };
+      const cls = styles[s] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="px-2 py-0.5 rounded border font-semibold ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+  async function loadRequests() {
+  const tbody = document.getElementById('sellerRequests');
+  if (!getAuthToken()) {
+    tbody.innerHTML =
+      `<tr><td colspan="6" class="py-4 text-slate-400">Login terlebih dahulu untuk melihat antrean sampel.</td></tr>`;
+    return;
+  }
+
+  try {
+    const status = document.getElementById('sellerStatusFilter').value || 'all';
+    const rows = await api(`/api/sample-requests?status=${encodeURIComponent(status)}`);
+    tbody.innerHTML = rows.map(r => {
+      const infoParts = [];
+      if (r.courier_name || r.tracking_number) {
+        infoParts.push(`${escapeHtml(r.courier_name || '-')} · ${escapeHtml(r.tracking_number || '-')}`);
+      }
+      if (r.content_url) {
+        infoParts.push(`<a href="${escapeHtml(safeUrl(r.content_url))}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">Link Konten</a>`);
+      }
+      if (r.rejection_reason) {
+        infoParts.push(`<span class="text-rose-600">Alasan: ${escapeHtml(r.rejection_reason)}</span>`);
+      }
+
+      const actions = [];
+      if (r.status === 'pending') {
+        actions.push(`<button type="button" onclick="approveRequest(${r.id})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Approve</button>`);
+        actions.push(`<button type="button" onclick="rejectRequest(${r.id})" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">Reject</button>`);
+      }
+      if (r.status === 'approved' || r.status === 'shipped') {
+        actions.push(`<button type="button" onclick="shipRequest(${r.id})" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Input Resi</button>`);
+      }
+      if (r.status === 'submitted') {
+        actions.push(`<button type="button" onclick="completeRequest(${r.id})" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold">Selesaikan</button>`);
+      }
+
+      return `<tr>
+        <td class="py-2.5 pr-3 font-mono text-slate-500">#${escapeHtml(r.id)}</td>
+        <td class="py-2.5 pr-3 font-medium text-slate-800">${escapeHtml(r.campaign_title || `Campaign #${r.campaign_id}`)}</td>
+        <td class="py-2.5 pr-3 text-slate-600">${escapeHtml(r.affiliate_name || `Affiliate #${r.affiliate_id}`)}</td>
+        <td class="py-2.5 pr-3">${statusBadge(r.status)}</td>
+        <td class="py-2.5 pr-3 text-slate-600">${infoParts.join(' · ') || '-'}</td>
+        <td class="py-2.5 text-right whitespace-nowrap space-x-1.5">${actions.join('') || '<span class="text-slate-400">-</span>'}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="6" class="py-4 text-slate-400">Tidak ada pengajuan sampel.</td></tr>`;
+  } catch (err) {
+    notify(err.message, true);
+  }
+}
+
+    async function approveRequest(reqId) {
+      const res = await Swal.fire({
+        title: `Approve Pengajuan #${reqId}?`,
+        text: 'Kuota sampel campaign akan berkurang 1.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#059669',
+        confirmButtonText: 'Ya, Approve',
+        cancelButtonText: 'Batal',
+      });
+      if (!res.isConfirmed) return;
+
+      try {
+        await api(`/api/sample-requests/${reqId}/approve`, { method: 'PATCH' });
+        notify(`Pengajuan #${reqId} disetujui`);
+        loadRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Approve', err.message);
+      }
+    }
+
+    async function rejectRequest(reqId) {
+      const { value: reason, isConfirmed } = await Swal.fire({
+        title: `Tolak Pengajuan #${reqId}`,
+        input: 'text',
+        inputLabel: 'Alasan penolakan',
+        inputPlaceholder: 'Contoh: Jumlah followers belum memenuhi syarat',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        confirmButtonText: 'Tolak Pengajuan',
+        cancelButtonText: 'Batal',
+        inputValidator: (v) => (!v || v.trim().length < 2) ? 'Alasan minimal 2 karakter' : null,
+      });
+      if (!isConfirmed) return;
+
+      try {
+        await api(`/api/sample-requests/${reqId}/reject`, {
+          method: 'PATCH',
+          body: JSON.stringify({ rejection_reason: reason.trim() }),
+        });
+        notify(`Pengajuan #${reqId} ditolak`);
+        loadRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Menolak', err.message);
+      }
+    }
+
+    async function shipRequest(reqId) {
+      const { value: formValues, isConfirmed } = await Swal.fire({
+        title: `Input Resi Pengiriman #${reqId}`,
+        html:
+          '<input id="swalCourier" class="swal2-input" placeholder="Nama Kurir (misal: J&T / SPX)">' +
+          '<input id="swalTracking" class="swal2-input" placeholder="Nomor Resi">',
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        confirmButtonText: 'Simpan Resi',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+          const courier_name = document.getElementById('swalCourier').value.trim();
+          const tracking_number = document.getElementById('swalTracking').value.trim();
+          if (courier_name.length < 2) {
+            Swal.showValidationMessage('Nama kurir minimal 2 karakter');
+            return false;
+          }
+          if (tracking_number.length < 3) {
+            Swal.showValidationMessage('Nomor resi minimal 3 karakter');
+            return false;
+          }
+          return { courier_name, tracking_number };
+        },
+      });
+      if (!isConfirmed || !formValues) return;
+
+      try {
+        await api(`/api/sample-requests/${reqId}/ship`, {
+          method: 'PATCH',
+          body: JSON.stringify(formValues),
+        });
+        notify(`Resi #${reqId} berhasil disimpan`);
+        loadRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Menyimpan Resi', err.message);
+      }
+    }
+
+    async function completeRequest(reqId) {
+      const { value: rating, isConfirmed } = await Swal.fire({
+        title: `Selesaikan Sampel #${reqId}`,
+        input: 'select',
+        inputLabel: 'Rating performa kreator (1-5)',
+        inputOptions: {
+          5: '5 - Sangat Memuaskan',
+          4: '4 - Bagus',
+          3: '3 - Cukup',
+          2: '2 - Kurang',
+          1: '1 - Buruk',
+        },
+        inputValue: '5',
+        showCancelButton: true,
+        confirmButtonColor: '#0f172a',
+        confirmButtonText: 'Tandai Selesai',
+        cancelButtonText: 'Batal',
+      });
+      if (!isConfirmed) return;
+
+      try {
+        await api(`/api/sample-requests/${reqId}/complete`, {
+          method: 'PATCH',
+          body: JSON.stringify({ seller_rating: Number(rating || 5) }),
+        });
+        notify(`Sampel #${reqId} ditandai selesai`);
+        loadRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Menyelesaikan', err.message);
+      }
+    }
+
+    async function uploadCommissionCsv(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('csvFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return showErrorAlert('File Belum Dipilih', 'Pilih file .csv terlebih dahulu.');
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('default_platform', document.getElementById('csvDefaultPlatform').value);
+      fd.append('period_label', document.getElementById('csvPeriod').value.trim() || 'Desember 2026');
+
+      try {
+        const res = await api('/api/commissions/import-csv', {
+          method: 'POST',
+          body: fd,
+        });
+        fileInput.value = '';
+        Swal.fire({
+          icon: 'success',
+          title: 'Import CSV Berhasil',
+          text: res.message || `${res.imported_count ?? ''} baris data komisi berhasil diproses.`,
+          confirmButtonColor: '#059669',
+        });
+        loadLeaderboard();
+      } catch (err) {
+        showErrorAlert('Gagal Import CSV', err.message);
+      }
+    }
+
+    async function loadLeaderboard() {
+  const tbody = document.getElementById('leaderboardBody');
+  if (!getAuthToken()) {
+    tbody.innerHTML =
+      `<tr><td colspan="6" class="py-4 text-slate-400">Login terlebih dahulu untuk melihat leaderboard komisi.</td></tr>`;
+    return;
+  }
+
+  try {
+    const platform = document.getElementById('lbPlatform').value || 'all';
+    const rows = await api(`/api/commissions/leaderboard?platform=${encodeURIComponent(platform)}`);
+    tbody.innerHTML = rows.map((r, idx) =>
+      `<tr>
+        <td class="py-2 pr-3 font-semibold text-slate-500">${idx + 1}</td>
+        <td class="py-2 pr-3 font-medium text-slate-800">${escapeHtml(r.creator_handle || r.affiliate_name || '-')}</td>
+        <td class="py-2 pr-3 text-slate-600">${escapeHtml(r.platform || '-')}</td>
+        <td class="py-2 pr-3 text-slate-700">${Number(r.total_orders ?? r.order_count ?? 0).toLocaleString('id-ID')}</td>
+        <td class="py-2 pr-3 text-slate-700">Rp${Number(r.total_gmv ?? r.gmv ?? 0).toLocaleString('id-ID')}</td>
+        <td class="py-2 font-semibold text-emerald-700">Rp${Number(r.total_commission ?? r.commission_amount ?? 0).toLocaleString('id-ID')}</td>
+      </tr>`
+    ).join('') || `<tr><td colspan="6" class="py-4 text-slate-400">Belum ada data komisi.</td></tr>`;
+  } catch (err) {
+    notify(err.message, true);
+  }
+}
+
+async function loadAffiliateRequests() {
+  const tbody = document.getElementById('affiliateRequests');
+  if (!getAuthToken()) {
+    tbody.innerHTML =
+      `<tr><td colspan="5" class="py-4 text-slate-400">Login terlebih dahulu untuk melihat riwayat sampel.</td></tr>`;
+    return;
+  }
+
+  try {
+    const rows = await api('/api/sample-requests?status=all');
+    tbody.innerHTML = rows.map(r => {
+      const canSubmit = ['approved', 'shipped', 'received', 'submitted'].includes(String(r.status || '').toLowerCase());
+      const details = [];
+      if (r.tracking_number) details.push(`Resi: ${escapeHtml(r.courier_name || '')} ${escapeHtml(r.tracking_number)}`);
+      if (r.content_url) details.push(`<a href="${escapeHtml(safeUrl(r.content_url))}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">Lihat Konten</a>`);
+
+      return `<tr>
+        <td class="py-2.5 pr-3 font-mono text-slate-500">#${escapeHtml(r.id)}</td>
+        <td class="py-2.5 pr-3 font-medium text-slate-800">${escapeHtml(r.campaign_title || `Campaign #${r.campaign_id}`)}</td>
+        <td class="py-2.5 pr-3">${statusBadge(r.status)}</td>
+        <td class="py-2.5 pr-3 text-slate-600">${details.join(' · ') || '-'}</td>
+        <td class="py-2.5 text-right whitespace-nowrap">
+          ${canSubmit
+            ? `<button type="button" onclick="submitContent(${r.id})" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Setor Link Konten</button>`
+            : '<span class="text-slate-400">-</span>'}
+        </td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" class="py-4 text-slate-400">Belum ada riwayat sampel.</td></tr>`;
+  } catch (err) {
+    notify(err.message, true);
+  }
+}
+
+    async function uploadMarketTrendsCsv(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('trendCsvFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return showErrorAlert('File Belum Dipilih', 'Pilih file .csv referensi tren terlebih dahulu.');
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('default_platform', document.getElementById('trendDefaultPlatform').value);
+      fd.append('snapshot_label', document.getElementById('trendSnapshot').value.trim() || 'Desember 2026');
+
+      try {
+        const res = await api('/api/market-trends/import-csv', {
+          method: 'POST',
+          body: fd,
+        });
+        fileInput.value = '';
+        Swal.fire({
+          icon: 'success',
+          title: 'Import Tren Berhasil',
+          text: res.message || `${res.imported_count ?? 0} item referensi berhasil diimpor.`,
+          confirmButtonColor: '#4f46e5',
+        });
+        loadMarketTrends();
+      } catch (err) {
+        showErrorAlert('Gagal Import CSV Tren', err.message);
+      }
+    }
+
+    async function loadMarketTrends() {
+      try {
+        const platform = document.getElementById('trendPlatform')?.value || 'all';
+        const sortBy = document.getElementById('trendSortBy')?.value || 'sold_count';
+        const rows = await api(
+          `/api/market-trends?platform=${encodeURIComponent(platform)}&sort_by=${encodeURIComponent(sortBy)}`
+        );
+
+        document.getElementById('marketTrendsBody').innerHTML = rows.map((item, idx) =>
+          `<tr>
+            <td class="py-2 pr-3 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-2 pr-3 font-medium text-slate-900">${escapeHtml(item.product_name)}</td>
+            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${escapeHtml(item.platform)}</span></td>
+            <td class="py-2 pr-3 text-slate-600">${escapeHtml(item.category || '-')}</td>
+            <td class="py-2 pr-3 font-semibold text-slate-800">${Number(item.sold_count || 0).toLocaleString('id-ID')}</td>
+            <td class="py-2 pr-3 font-semibold text-amber-600">★ ${Number(item.rating || 0).toFixed(2)}</td>
+            <td class="py-2 pr-3 text-emerald-700 font-medium">${item.commission_rate != null ? `${escapeHtml(item.commission_rate)}%` : '-'}</td>
+            <td class="py-2 text-slate-500">${escapeHtml(item.trend_note || item.snapshot_label || '-')}</td>
+          </tr>`
+        ).join('') || `<tr><td colspan="8" class="py-4 text-slate-400">Belum ada data referensi barang tren.</td></tr>`;
+      } catch (err) {
+        notify(err.message, true);
+      }
+    }
+
+    async function loadCampaigns() {
+      try {
+        const platform = document.getElementById('affPlatform').value || 'all';
+        const rows = await api(`/api/campaigns?platform=${encodeURIComponent(platform)}`);
+        document.getElementById('campaignList').innerHTML = rows.map(c => {
+          const sisa = Math.max(0, Number(c.sample_quota || 0) - Number(c.sample_used || 0));
+          return `<tr>
+            <td class="py-2.5 pr-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(c.title)}</div>
+              <div class="text-slate-500 truncate max-w-xs">${escapeHtml(c.content_brief || '')}</div>
+            </td>
+            <td class="py-2.5 pr-3 text-slate-600">
+              <div>${escapeHtml(c.product_name || '-')}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(c.store_name || '-')} (${escapeHtml(c.platform || '-')})</div>
+            </td>
+            <td class="py-2.5 pr-3 text-slate-700 whitespace-nowrap">Sisa <b>${sisa}</b> / ${escapeHtml(c.sample_quota)}</td>
+            <td class="py-2.5 pr-3 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(c.commission_rate)}%</td>
+            <td class="py-2.5 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="requestSample(${c.id})" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Ajukan Sampel</button>
+              <button type="button" onclick="generateSmartLink(${c.id}, ${c.product_id || 'null'})" class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold">Smart Link</button>
+            </td>
+          </tr>`;
+        }).join('') || `<tr><td colspan="5" class="py-4 text-slate-400">Belum ada campaign aktif.</td></tr>`;
+      } catch (err) {
+        notify(err.message, true);
+      }
+    }
+
+    async function requestSample(campaignId) {
+      const { value: formValues, isConfirmed } = await Swal.fire({
+        title: `Ajukan Sampel Campaign #${campaignId}`,
+        html:
+          '<input id="swalVariant" class="swal2-input" placeholder="Varian / Catatan (opsional)">' +
+          '<textarea id="swalPitch" class="swal2-textarea" placeholder="Pitch singkat ide konten Anda..."></textarea>',
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        confirmButtonText: 'Kirim Pengajuan',
+        cancelButtonText: 'Batal',
+        preConfirm: () => ({
+          variant_note: document.getElementById('swalVariant').value.trim(),
+          creator_pitch: document.getElementById('swalPitch').value.trim(),
+        }),
+      });
+      if (!isConfirmed || !formValues) return;
+
+      try {
+        await api('/api/sample-requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            campaign_id: campaignId,
+            affiliate_id: getAffiliateId(),
+            variant_note: formValues.variant_note,
+            creator_pitch: formValues.creator_pitch,
+          }),
+        });
+        notify('Pengajuan sampel berhasil dikirim');
+        loadAffiliateRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Mengajukan Sampel', err.message);
+      }
+    }
+
+    async function generateSmartLink(campaignId, productId) {
+      try {
+        const res = await api('/api/smart-links', {
+          method: 'POST',
+          body: JSON.stringify({
+            campaign_id: campaignId,
+            product_id: productId,
+            affiliate_id: getAffiliateId(),
+          }),
+        });
+        const fullUrl = res.short_url || `${window.location.origin}/r/${res.short_code}`;
+        const box = document.getElementById('smartLinkBox');
+        document.getElementById('smartLinkText').textContent = `Smart Link: ${fullUrl}`;
+        const anchor = document.getElementById('smartLinkAnchor');
+        anchor.href = safeUrl(fullUrl);
+        box.classList.remove('hidden');
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Smart Link Siap',
+          html: `<code class="text-xs break-all">${escapeHtml(fullUrl)}</code>`,
+          confirmButtonColor: '#4f46e5',
+        });
+      } catch (err) {
+        showErrorAlert('Gagal Membuat Smart Link', err.message);
+      }
+    }
+
+    async function loadAffiliateRequests() {
+      try {
+        const rows = await api('/api/sample-requests?status=all');
+        document.getElementById('affiliateRequests').innerHTML = rows.map(r => {
+          const canSubmit = ['approved', 'shipped', 'received', 'submitted'].includes(String(r.status || '').toLowerCase());
+          const details = [];
+          if (r.tracking_number) details.push(`Resi: ${escapeHtml(r.courier_name || '')} ${escapeHtml(r.tracking_number)}`);
+          if (r.content_url) details.push(`<a href="${escapeHtml(safeUrl(r.content_url))}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline">Lihat Konten</a>`);
+
+          return `<tr>
+            <td class="py-2.5 pr-3 font-mono text-slate-500">#${escapeHtml(r.id)}</td>
+            <td class="py-2.5 pr-3 font-medium text-slate-800">${escapeHtml(r.campaign_title || `Campaign #${r.campaign_id}`)}</td>
+            <td class="py-2.5 pr-3">${statusBadge(r.status)}</td>
+            <td class="py-2.5 pr-3 text-slate-600">${details.join(' · ') || '-'}</td>
+            <td class="py-2.5 text-right whitespace-nowrap">
+              ${canSubmit
+                ? `<button type="button" onclick="submitContent(${r.id})" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Setor Link Konten</button>`
+                : '<span class="text-slate-400">-</span>'}
+            </td>
+          </tr>`;
+        }).join('') || `<tr><td colspan="5" class="py-4 text-slate-400">Belum ada riwayat sampel.</td></tr>`;
+      } catch (err) {
+        notify(err.message, true);
+      }
+    }
+
+    async function submitContent(reqId) {
+      const { value: formValues, isConfirmed } = await Swal.fire({
+        title: `Setor Link Konten Sampel #${reqId}`,
+        html:
+          '<select id="swalPlatform" class="swal2-select">' +
+          '<option value="tiktok">tiktok</option>' +
+          '<option value="shopee">shopee</option>' +
+          '<option value="instagram">instagram</option>' +
+          '<option value="youtube">youtube</option>' +
+          '</select>' +
+          '<input id="swalUrl" class="swal2-input" placeholder="https://... link konten Anda">' +
+          '<input id="swalNotes" class="swal2-input" placeholder="Catatan (opsional)">',
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        confirmButtonText: 'Kirim Konten',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+          const platform = document.getElementById('swalPlatform').value;
+          const content_url = document.getElementById('swalUrl').value.trim();
+          const notes = document.getElementById('swalNotes').value.trim();
+          if (!isValidHttpUrl(content_url)) {
+            Swal.showValidationMessage('URL konten harus diawali http:// atau https://');
+            return false;
+          }
+          return { platform, content_url, notes };
+        },
+      });
+      if (!isConfirmed || !formValues) return;
+
+      try {
+        await api(`/api/sample-requests/${reqId}/submit`, {
+          method: 'POST',
+          body: JSON.stringify(formValues),
+        });
+        notify('Link konten berhasil disetor');
+        loadAffiliateRequests();
+      } catch (err) {
+        showErrorAlert('Gagal Menyetor Konten', err.message);
+      }
+    }
+
+    function refreshAll() {
+      if (currentRole === 'seller') {
+        loadStoresAndProducts();
+        loadRequests();
+        loadLeaderboard();
+        loadMarketTrends();
+      } else if (currentRole === 'affiliate') {
+        loadCampaigns();
+        loadAffiliateRequests();
+      }
+    }
+
+    applySessionUI();
+    refreshAll();
+  </script>
+</body>
+</html>

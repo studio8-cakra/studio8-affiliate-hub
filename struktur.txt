@@ -1,0 +1,32 @@
+bridge-affiliate/
+├── sql/
+│   └── schema.sql               # Skema MariaDB (database bridge_affiliate_db)
+├── app/
+│   ├── __init__.py
+│   ├── main.py                  # Entry point FastAPI & route penyaji halaman UI
+│   ├── db.py                    # Koneksi MariaDB (pymysql) + baca .env
+│   ├── schemas.py               # Skema validasi input (Pydantic)
+│   ├── templates/
+│   │   └── index.html           # UI interaktif yang terhubung ke REST API
+│   └── routers/
+│       ├── __init__.py
+│       ├── campaigns.py         # GET & POST /api/campaigns
+│       └── samples.py           # Alur sample_requests & content_submissions
+├── .env                         # Konfigurasi koneksi MariaDB lokal
+├── .env.example                 # Contoh variabel lingkungan tanpa kredensial asli
+└── requirements.txt             # Daftar paket Python
+
+=========================================
+masuk ke database :
+& "C:\Program Files\MariaDB 12.3\bin\mysql.exe" -u root -p
+
+=========================================
+D: cd yara_affliate_db\ .\start_server.ps1
+
+=====================================
+perintah untuk isi di .env 
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+
+======================================
+mencari datavase :
+ python -c "import os, pymysql; from dotenv import load_dotenv; load_dotenv(); c = pymysql.connect(host=os.getenv('DB_HOST','127.0.0.1'), port=int(os.getenv('DB_PORT','3307')), user=os.getenv('DB_USER','root'), password=os.getenv('DB_PASSWORD','')); cur = c.cursor(); cur.execute('SHOW DATABASES;'); print(cur.fetchall()); c.close()"
