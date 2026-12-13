@@ -20,6 +20,9 @@ bridge-affiliate/
 masuk ke database :
 & "C:\Program Files\MariaDB 12.3\bin\mysql.exe" -u root -p
 
+backup DATABASES:
+& "C:\Program Files\MariaDB 12.3\bin\mysqldump.exe" -u root -p alesha_affiliate_db > D:\yara_affiliate_db\alesha_affiliate_db.sql
+
 =========================================
 D: cd yara_affliate_db\ .\start_server.ps1
 
@@ -30,3 +33,11 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 ======================================
 mencari datavase :
  python -c "import os, pymysql; from dotenv import load_dotenv; load_dotenv(); c = pymysql.connect(host=os.getenv('DB_HOST','127.0.0.1'), port=int(os.getenv('DB_PORT','3307')), user=os.getenv('DB_USER','root'), password=os.getenv('DB_PASSWORD','')); cur = c.cursor(); cur.execute('SHOW DATABASES;'); print(cur.fetchall()); c.close()"
+
+ =====================================
+ git clone https://github.com/studio8-cakra/studio8-affiliate-hub.git
+cd studio8-affiliate-hub
+
+==========================================
+mkvirtualenv aff_venv --python=python3.10
+pip install fastapi "uvicorn[standard]" pymysql python-multipart
